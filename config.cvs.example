@@ -1,0 +1,127 @@
+key,type,encoding,value
+main,namespace,,
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Hammer BC01 / BC01 Pro provisioning template.
+#
+#   cp config.cvs.example config.cvs
+#
+# For a BC04, use config.bc04.cvs.example. Its voltages are four times these
+# and mean the same thing -- four ASIC domains in series rather than one -- and
+# crossing the two is the mistake the vendor shipped on this very board. See
+# the ASIC tuning note below.
+#
+# config.cvs is gitignored. Never commit one with real credentials: it is
+# flashed verbatim into the NVS partition and is readable from any device
+# image.
+#
+# The vendor's released config.cvs shipped factory WiFi credentials
+# (GOKJ / GOKJ666888), an InfluxDB token, and payout addresses belonging to
+# a third party, with telemetry enabled by default. See docs/SECURITY.md
+# finding 3. Everything below is either a placeholder or a technical default
+# carried over unchanged.
+# ─────────────────────────────────────────────────────────────────────────────
+
+hostname,data,string,hammer
+
+# ── REQUIRED: your network ───────────────────────────────────────────────────
+# Leave blank to have the miner start its own access point for setup.
+wifissid,data,string,
+wifipass,data,string,
+
+isStaticIP,data,u16,0
+
+# ── Ethernet ─────────────────────────────────────────────────────────────────
+# A BC01 has no W5500. The firmware works this out from the board and forces
+# this off regardless, but it is set explicitly so the shipped configuration
+# says what the hardware is rather than leaving it to a default of 1.
+eth_on,data,u16,0
+wifi_on,data,u16,1
+
+staticIP,data,string,192.168.1.100
+subnetMask,data,string,255.255.255.0
+gateway,data,string,192.168.1.1
+dns,data,string,192.168.1.1
+
+# ── REQUIRED: your pool and YOUR OWN payout address ──────────────────────────
+# stratumuser must be an address you control. A miner left on a placeholder
+# mines for whoever owns that address, not for you.
+stratumurl,data,string,solo.ckpool.org
+stratumport,data,u16,3333
+stratumuser,data,string,REPLACE-WITH-YOUR-BTC-ADDRESS.hammer
+stratumpass,data,string,x
+stratumdiff,data,u64,10000
+stratumtls,data,u16,0
+stratumcert,data,string,
+stratumxnsub,data,u16,0
+
+fbstratumurl,data,string,solo.ckpool.org
+fbstratumport,data,u16,3333
+fbstratumuser,data,string,REPLACE-WITH-YOUR-BTC-ADDRESS.hammer
+fbstratumpass,data,string,x
+fbstratumdiff,data,u64,10000
+stratumfbtls,data,u16,0
+stratumfbcert,data,string,
+stratumfbxnsub,data,u16,0
+
+# ── REQUIRED: API password ───────────────────────────────────────────────────
+# Gates every HTTP endpoint. Leave blank ONLY on a fully isolated network:
+# blank disables authentication, which is how the vendor firmware shipped.
+# See docs/AUTH.md.
+apipassword,data,string,
+
+# ── Device identity ──────────────────────────────────────────────────────────
+# devicemodel selects the hardware profile: BC01, BC02, BC04, BC06, BC08.
+devicemodel,data,string,BC01
+boardversion,data,string,V02
+asicmodel,data,string,BM1370
+sn_str,data,string,AL
+
+# ── ASIC tuning ──────────────────────────────────────────────────────────────
+# Voltages are hundredths of a volt for ONE ASIC domain: 120 is 1.20 V, and
+# the BC01 accepts 100 to 130 (CONFIG_TPS546_VOUT_MIN/MAX).
+#
+# The vendor's numbers here were 460-480, which is the BC04 scale -- that board
+# stacks four ASICs in series, so its figures are roughly four times a single
+# domain. On a BC01 they are far outside the permitted range, so the regulator
+# clamped instead of applying them and the core sat at 0.996 V against an
+# intended 1.20 V. The miner ran undervolted rather than dangerously high, but
+# it ran wrong.
+asicfrequency,data,u16,750
+asicvoltage,data,u16,120
+asicnormalf,data,u16,640
+asicnormalvol,data,u16,120
+asicoverf,data,u16,750
+asicovervol,data,u16,120
+asicovervdef,data,u16,120
+oc_enabled,data,u16,1
+
+# ── Thermal and display ──────────────────────────────────────────────────────
+# 0 is upright in the BC01 enclosure. The vendor shipped 1, which is correct
+# for the board this template was adapted from and upside down on a BC01.
+flipscreen,data,u16,0
+backlight,data,u16,1
+invertfanpol,data,u16,0
+autofanspeed,data,u16,1
+fanspeed,data,u16,80
+overheat_mode,data,u16,0
+
+selftest,data,u16,0
+boot_mode,data,u16,1
+
+# ── Time ─────────────────────────────────────────────────────────────────────
+ntp_main,data,string,pool.ntp.org
+ntp_backup,data,string,time.cloudflare.com
+time_zone,data,string,UTC0
+
+# ── InfluxDB telemetry (off by default) ──────────────────────────────────────
+# The vendor shipped this enabled, pointing at a hardcoded private address
+# with a plaintext token. Set influx_enable to 1 and fill in your own server
+# if you want it.
+influx_enable,data,u16,0
+influx_url,data,string,
+influx_port,data,u16,8086
+influx_token,data,string,
+influx_bucket,data,string,
+influx_org,data,string,
+influx_prefix,data,string,mainnet_stats

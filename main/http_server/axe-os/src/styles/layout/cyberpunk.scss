@@ -1,0 +1,54 @@
+/* FAFO night-city chassis. Tokens live on :root; this file is the hardware. */
+
+body {
+  font-family: "Rajdhani", "Segoe UI", sans-serif;
+  background-color: var(--surface-ground);
+  background-image:
+    linear-gradient(rgba(0, 229, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0, 229, 255, 0.045) 1px, transparent 1px),
+    radial-gradient(1200px 500px at 100% -10%, rgba(255, 43, 214, 0.16), transparent 55%),
+    radial-gradient(900px 420px at -10% 110%, rgba(0, 229, 255, 0.1), transparent 50%);
+  background-size: 48px 48px, 48px 48px, auto, auto;
+  background-attachment: fixed;
+}
+
+body::before {
+  content: "";
+  pointer-events: none;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.18) 0px,
+    rgba(0, 0, 0, 0.18) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  opacity: 0.22;
+}
+
+.layout-topbar {
+  background: rgba(7, 6, 12, 0.88) !important;
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(0, 229, 255, 0.35) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(255, 43, 214, 0.35);
+}
+
+.layout-main-container {
+  position: relative;
+}
+
+.ant-btn-primary {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-weight: 700 !important;
+  box-shadow: 0 0 16px rgba(0, 229, 255, 0.35);
+}
+
+.ant-card,
+.ant-card-bordered {
+  background: rgba(14, 11, 22, 0.92) !important;
+  border: 1px solid rgba(0, 229, 255, 0.28) !important;
+  box-shadow: 0 0 0 1px rgba(255, 43, 214, 0.08), 0 12px 32px rgba(0, 0, 0, 0.35);
+}

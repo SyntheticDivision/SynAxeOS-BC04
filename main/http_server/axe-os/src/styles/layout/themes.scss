@@ -1,0 +1,38 @@
+/* * 步骤 2.1: 重新定义所有主题变量
+ * 所有主题现在都包含形状（--card-border-radius）和颜色。
+*/
+
+:root {
+  /* FAFO cyberpunk */
+  color-scheme: dark;
+  --theme: 'cyber';
+
+  --surface-ground: #07060c;
+  --surface-overlay: #0c0a12;
+  --surface-card: #120e1a;
+  --surface-border: #3a2458;
+  --text-color: #e7f7ff;
+  --text-color-secondary: #8d88a8;
+
+  --ant-primary-color: #00e5ff;
+  --ant-primary-color-hover: #7af4ff;
+  --ant-primary-color-active: #00b4cc;
+  --ant-primary-color-text: #041016;
+
+  --card-border-radius: 2px;
+  --button-border-radius: 2px;
+  --input-border-radius: 2px;
+
+  --primary-color: #00e5ff;
+  --primary-color-text: #041016;
+  --highlight-bg: #00e5ff;
+  --highlight-text-color: #041016;
+  --focus-ring: 0 0 0 0.2rem rgba(0, 229, 255, 0.28);
+  --accent-hot: #ff2bd6;
+
+  --hashrate-color: var(--ant-primary-color);
+  --input-field-color: var(--surface-ground);
+  --ant-menu-item-selected-bg: linear-gradient(90deg, rgba(0, 229, 255, 0.16), transparent);
+  --ant-menu-item-selected-color: var(--ant-primary-color);
+  --chart-bg-color: var(--surface-card);
+}

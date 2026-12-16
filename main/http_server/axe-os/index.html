@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" style="font-size: 14px">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- The type said image/svg+xml while pointing at an .ico, which browsers
+         are entitled to reject. Declared honestly, with PNG sizes so small
+         tabs get the flat-gold mark rather than a downscaled gradient. -->
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+    <title>FAFO</title>
+    <style>
+      body { margin: 0; background-color: #07060c; color: #e7f7ff; font-family: "Rajdhani", sans-serif; }
+      #app-loading {
+        position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+        display: flex; flex-direction: column; justify-content: center; align-items: center;
+        z-index: 9999; transition: opacity 0.3s;
+        background:
+          linear-gradient(rgba(0, 229, 255, 0.05) 1px, transparent 1px),
+          linear-gradient(90deg, rgba(0, 229, 255, 0.05) 1px, transparent 1px),
+          #07060c;
+        background-size: 48px 48px, 48px 48px, auto;
+      }
+      .spinner {
+        width: 40px; height: 40px;
+        border: 3px solid rgba(0, 229, 255, 0.2);
+        border-radius: 50%;
+        border-top-color: #00e5ff;
+        box-shadow: 0 0 16px rgba(0, 229, 255, 0.45);
+        animation: spin 1s ease-in-out infinite;
+      }
+      .loading-text {
+        margin-top: 15px;
+        font-family: "Share Tech Mono", monospace;
+        letter-spacing: 0.28em;
+        font-size: 14px;
+        color: #00e5ff;
+      }
+      @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div id="app-loading">
+        <div class="spinner"></div>
+        <div class="loading-text">Loading FAFO...</div>
+      </div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

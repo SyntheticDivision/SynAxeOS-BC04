@@ -1,0 +1,17 @@
+# Written to the root of gh-pages as .gitlab-ci.yml by tools/publish_flasher.py.
+# Not a CI file for this branch: main has none.
+# GitLab Pages serves this branch: the web flasher and the images it flashes,
+# same-origin, because GitLab's raw and asset downloads send no CORS headers
+# and a browser flasher cannot fetch them from anywhere else. GitHub Pages
+# served it until the GitHub account was suspended in December 2026.
+pages:
+  stage: deploy
+  image: alpine:latest
+  script:
+    - mkdir -p public
+    - find . -mindepth 1 -maxdepth 1 ! -name public ! -name .git ! -name .gitlab-ci.yml -exec cp -a {} public/ \;
+  artifacts:
+    paths:
+      - public
+  rules:
+    - if: $CI_COMMIT_BRANCH == "gh-pages"

@@ -1,0 +1,186 @@
+#!/bin/sh
+# Refuse to commit device credentials.
+#
+# An API password was committed here on 2026-08-27 and sat in a public
+# repository for a week. Rewriting history afterwards does not undo that:
+# GitHub keeps unreachable objects, so the blob stayed readable by SHA long
+# after the force-push, and every clone and fork still had it. The only real
+# fix was changing the password on the devices. This hook exists so the next
+# one is refused before it is ever written.
+#
+# Enable once per clone:
+#
+#     git config core.hooksPath .githooks
+#
+# Deliberate exception, when you actually mean it:
+#
+#     git commit --no-verify
+#
+# Checked against the staged content, not the working tree, so a file that is
+# clean on disk but staged dirty cannot slip through.
+
+fail=0
+
+note() {
+    if [ "$fail" -eq 0 ]; then
+        echo "pre-commit: refusing to commit credentials" >&2
+        echo >&2
+    fi
+    fail=1
+    echo "  $1" >&2
+}
+
+# R and T as well as ACM: a file renamed and edited in one commit has status
+# R, and was never inspected while this read ACM. Paths are read one per line
+# below rather than split on whitespace, so a name with a space in it is one
+# path, not two that do not exist. core.quotePath off keeps non-ASCII names
+# unquoted, so `git show ":$path"` finds them.
+staged=$(git -c core.quotePath=false diff --cached --name-only --diff-filter=ACMRT)
+
+while IFS= read -r path; do
+    [ -n "$path" ] || continue
+    case "$path" in
+        # Provisioning files are flashed verbatim into NVS and hold the WiFi
+        # password, the API password and a payout address. Only the .example
+        # templates belong in the repository.
+        *api-password*|*api_password*)
+            note "$path -- looks like a credential file"
+            ;;
+        *.cvs)
+            case "$path" in
+                *.example) ;;
+                *) note "$path -- provisioning file; commit only the .example" ;;
+            esac
+            ;;
+        # Signing keys. Losing control of one is worse than losing the repo.
+        *.pem|*secure_boot*.key|*signing*.key|*.p12|*.pfx)
+            note "$path -- looks like a private key"
+            ;;
+    esac
+done <<EOF
+$staged
+EOF
+
+# Content check: a filled-in credential inside any staged text file, whatever
+# the file is called. The templates ship these keys with empty values, so an
+# empty value passes and a real one does not.
+while IFS= read -r path; do
+    [ -n "$path" ] || continue
+    git diff --cached -- "$path" 2>/dev/null | grep -q '^+' || continue
+
+    # Stratum passwords are excluded when the value is "x", which is the
+    # conventional placeholder every pool ignores. Flagging it was a false
+    # positive on the shipped templates, and a hook that cries wolf just
+    # teaches people to reach for --no-verify.
+    #
+    # Two things this list used to get wrong, both of which made it look
+    # wider than it was:
+    #
+    #   wifissid was absent. The SSID names the owner's network and is the
+    #   half of the WiFi pair that identifies them; make_release.py has
+    #   always refused it, and this hook let it through.
+    #
+    #   poolBPass is the API spelling. A pool's settings key is "pool" plus
+    #   its letter plus a suffix, lowercase in NVS -- "poolbpass" -- and a
+    #   .cvs is an NVS image, so it only ever holds the lowercase form (see
+    #   main/pool_fields.h). The one entry that appeared to cover a secondary
+    #   pool's password therefore matched nothing, for every pool, since quad
+    #   pool landed; and it named B only, so C and D were never in it even by
+    #   intention. Matched by pattern now, so another pool letter is covered
+    #   the day it exists.
+    hits=$(git show ":$path" 2>/dev/null |
+           grep -nE '^(apipassword|wifipass|wifissid|influx_token|(fb)?stratumpass|pool[b-d](fb)?pass),[^,]*,[^,]*,.+' |
+           grep -vE '^[0-9]+:((fb)?stratumpass|pool[b-d](fb)?pass),[^,]*,[^,]*,x$' ||
+           true)
+    if [ -n "$hits" ]; then
+        note "$path -- has a filled-in credential:"
+        echo "$hits" | sed 's/^/      /' | cut -c1-60 >&2
+    fi
+
+    # A payout address that is not the placeholder. Every pool's worker
+    # string, primary and failover, for the same reason as above.
+    addr=$(git show ":$path" 2>/dev/null |
+           grep -nE '^((fb)?stratumuser|pool[b-d](fb)?user),' |
+           grep -vi 'REPLACE-WITH-YOUR' || true)
+    if [ -n "$addr" ]; then
+        note "$path -- has a real payout address"
+    fi
+done <<EOF
+$staged
+EOF
+
+# The OTA container pad is kept out of the tree (tools/ota_pad.py). Compare
+# against the local pad file rather than writing the pad here, which would
+# publish it in the hook. Each added line is lowercased and stripped of 0x
+# prefixes and everything that is not a hex digit, so the bare, spaced and C
+# array spellings all reduce to the same digits. Either half of the pad on
+# one line counts, and so does the whole pad once a file's added lines are
+# joined, which catches an array wrapped at any width. The prefix is stripped
+# in either case, 0x or 0X, before lowercasing; stripping it after left the 0
+# of an uppercase 0X between the bytes.
+#
+# Stripping non-hex characters keeps the hex letters of any trailing comment
+# ("/* default */" leaves "defa"), which broke the joined match on a wrapped
+# array with comments. So two more joins are compared. The 0x tokens alone,
+# any width (0x5, 0xa1, 0xa1b2c3d4), an odd-length one padded with a leading
+# 0: that spelling cannot carry stray letters. And the added lines with
+# /* */, // and # comments removed first, for bare hex wrapped across lines
+# with comments after it.
+#
+# Added lines are taken from after the first @@ hunk header, not by dropping
+# lines that start "+++": an added line whose own text starts "++" shows as
+# "+++..." in the diff and was being dropped with the file header.
+#
+# Not caught: a decimal spelling; a comment style other than those three in
+# the middle of a wrapped spelling; and the raw bytes inside a binary file,
+# whose diff is "Binary files differ" with no added lines to read (UTF-16
+# text counts as binary to git). With no local pad file there is nothing to
+# compare against and the check is skipped.
+pad_file=${STAYOPEN_OTA_PAD_FILE:-ota-pad.hex}
+if [ -f "$pad_file" ]; then
+    pad=$(sed 's/#.*//' "$pad_file" | tr -d ' \t\r\n:,' | tr 'A-F' 'a-f')
+    if [ ${#pad} -eq 32 ]; then
+        half1=$(printf %s "$pad" | cut -c1-16)
+        half2=$(printf %s "$pad" | cut -c17-32)
+        while IFS= read -r path; do
+            [ -n "$path" ] || continue
+            added=$(git diff --cached -U0 -- "$path" 2>/dev/null |
+                    awk '/^@@/ { hunk = 1; next } hunk && /^\+/')
+            digits=$(printf '%s\n' "$added" |
+                     sed 's/0[xX]//g' | tr 'A-F' 'a-f' | sed 's/[^0-9a-f]//g')
+            bare=$(printf '%s\n' "$added" |
+                   sed 's|/\*[^*]*\*/||g; s|//.*$||; s|#.*$||' |
+                   sed 's/0[xX]//g' | tr 'A-F' 'a-f' | sed 's/[^0-9a-f]//g' |
+                   tr -d '\n')
+            tokens=$(printf '%s\n' "$added" |
+                     grep -oE '0[xX][0-9a-fA-F]+' |
+                     sed 's/^0[xX]//' | tr 'A-F' 'a-f' |
+                     awk '{ if (length($0) % 2) printf "0"; printf "%s", $0 }')
+            if printf '%s\n' "$digits" | grep -qE "$half1|$half2" ||
+               printf '%s' "$digits" | tr -d '\n' | grep -q "$pad" ||
+               printf '%s' "$bare" | grep -q "$pad" ||
+               printf '%s' "$tokens" | grep -q "$pad"; then
+                note "$path -- contains the OTA pad; it lives in $pad_file, not the tree"
+            fi
+        done <<EOF
+$staged
+EOF
+    else
+        # Not 32 hex digits after the same normalisation ota_pad.py applies,
+        # which the build would refuse too. Say so rather than skip silently.
+        echo "pre-commit: warning: $pad_file is not 32 hex digits; the OTA pad" >&2
+        echo "  check was skipped. python tools/ota_pad.py says what is wrong." >&2
+    fi
+fi
+
+if [ "$fail" -ne 0 ]; then
+    echo >&2
+    echo "  Nothing was committed. If a value here has already reached a" >&2
+    echo "  remote, change it on the device -- removing it from git is not" >&2
+    echo "  enough. See docs/SECURITY.md." >&2
+    echo >&2
+    echo "  To override deliberately: git commit --no-verify" >&2
+    exit 1
+fi
+
+exit 0
