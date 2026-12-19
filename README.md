@@ -1,5 +1,7 @@
 # FAFO Firmware (BC04, based on StayOpen)
 
+**USE AT YOUR OWN RISK.** This is an unlocked build. FAFO Mode removes the stock firmware ceilings and lets you push the BC04 past the limits it shipped with. If you push it too hard you can destroy the hardware: cooked ASICs, a failed regulator, or a dead board. Nobody else is responsible for that. If you are not willing to lose the miner, stay out of FAFO Mode.
+
 Custom open-source firmware for Hammer Miner BC04 (and related BC-series) Bitcoin miners — built on StayOpen / ESP-Miner (GPL-3.0).
 
 This is a personal/experimental fork of [StayOpen-Miner-Firmware](https://gitlab.com/decentralized-mining/StayOpen-Miner-Firmware). All original credits and GPL obligations remain.
