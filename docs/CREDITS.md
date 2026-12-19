@@ -12,6 +12,10 @@ that is not the same thing as saying thank you.
 
 ## The line this firmware descends from
 
+### Stay Open
+
+[**Stay Open Miner Firmware**](https://gitlab.com/decentralized-mining/StayOpen-Miner-Firmware) is the project this fork starts from. The BC04 bring-up, the board overlays, the display stack, the pool client, and the attribution work already in this tree are theirs. FAFO changes the limits and the interface. It does not replace their licence or their credits. Published here as a modified version in December 2026, under the same GPL-3.0 terms.
+
 ### Valerio Vaccaro — HAN
 
 The Italian developer behind [**HAN**](https://github.com/valerio-vaccaro/HAN),

@@ -2,7 +2,9 @@
 
 **USE AT YOUR OWN RISK.** This is an unlocked build. FAFO Mode removes the stock firmware ceilings and lets you push the BC04 past the limits it shipped with. If you push it too hard you can destroy the hardware: cooked ASICs, a failed regulator, or a dead board. Nobody else is responsible for that. If you are not willing to lose the miner, stay out of FAFO Mode.
 
-Custom open-source firmware for Hammer Miner BC04 (and related BC-series) Bitcoin miners — built on StayOpen / ESP-Miner (GPL-3.0).
+> **What this is.** SynAxe OS / FAFO is a modified version of [Stay Open Miner Firmware](https://gitlab.com/decentralized-mining/StayOpen-Miner-Firmware), first published in this repository in December 2026. Stay Open is GPL-3.0, and so is this fork: GPL-3.0 only, not "or later". The FAFO changes are the unlocked limits, the SynAxe interface, and the BC04 defaults in this tree. The firmware underneath is Stay Open's work. Stay Open is a restoration of the Chengdu Baichuan BC04 source, which derives from [ESP-Miner](https://github.com/bitaxeorg/ESP-Miner) by Skot and the Bitaxe contributors. Copyright in those portions stays with their authors. This repository keeps their [LICENSE](LICENSE), [NOTICE.md](NOTICE.md), and [docs/CREDITS.md](docs/CREDITS.md). The corresponding source for this modified version is this repository.
+
+Custom open-source firmware for Hammer Miner BC04 (and related BC-series) Bitcoin miners — built on Stay Open / ESP-Miner (GPL-3.0).
 
 This is a personal/experimental fork of [StayOpen-Miner-Firmware](https://gitlab.com/decentralized-mining/StayOpen-Miner-Firmware). All original credits and GPL obligations remain.
 

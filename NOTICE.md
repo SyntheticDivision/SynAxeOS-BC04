@@ -9,6 +9,7 @@ be distributed under the same terms, with complete corresponding source.
 
 | Project | Author | License | Relationship |
 |---|---|---|---|
+| [Stay Open Miner Firmware](https://gitlab.com/decentralized-mining/StayOpen-Miner-Firmware) | decentralized-mining | GPL-3.0 | Immediate upstream. SynAxe OS / FAFO is a modified version of that project, published December 2026. Their licence, notices, and credits are kept. |
 | [ESP-Miner](https://github.com/bitaxeorg/ESP-Miner) | Bitaxe / Skot and contributors | GPL-3.0 | Primary upstream. Task model, Stratum client, mining pipeline, ASIC drivers, NVS config layer, self-test, and the web UI all derive from it. |
 | [NerdQAxe+](https://github.com/shufps/ESP-Miner-NerdQAxePlus) | shufps and contributors | GPL-3.0 | Origin of the InfluxDB telemetry component. |
 | [LVGL](https://github.com/lvgl/lvgl) | LVGL Kft. | MIT | Display library, fetched as an unmodified dependency. |
